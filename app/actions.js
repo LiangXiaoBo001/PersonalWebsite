@@ -1,26 +1,23 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
 import prisma from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function createMessage(formData) {
-  const user = await currentUser();
+  const message = (formData.get("message") || "").toString().trim();
 
-  if (!user) {
-    throw new Error("Unauthorized");
+  if (!message) {
+    return { message: "Please enter something!" };
   }
 
-  // if (!formData.get("message")) {
-  //   return { message: "Please enter something!" };
-  // }
+  const nickname = (formData.get("nickname") || "").toString().trim();
 
   await prisma.message.create({
     data: {
-      message: formData.get("message"),
-      userId: user.id,
-      userName: user.username || user.firstName,
-      userImg: user.imageUrl,
+      message,
+      userId: "guest",
+      userName: nickname || "匿名访客",
+      userImg: "",
     },
   });
 
