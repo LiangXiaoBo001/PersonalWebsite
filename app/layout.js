@@ -11,9 +11,9 @@ import { Toaster } from "sonner";
 const roboto_mono = Roboto_Mono({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Zephyr Lin | Developer",
+  title: "梁小波 | 全栈开发工程师",
   description:
-    "Hi, I'm Zephyr Lin, an undergraduate student at University of Minnesota Twin Cities majoring in Computer Science. I am passionate about developing applications that merge aesthetics with purpose.",
+    "我是梁小波，一名全栈开发工程师，现居昆明。关注后端架构与前端体验，喜欢把复杂系统做得简单可靠。",
 };
 
 export default function RootLayout({ children }) {
