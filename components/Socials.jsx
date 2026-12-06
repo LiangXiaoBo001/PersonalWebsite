@@ -4,15 +4,23 @@ import SocialMediaLink from "./SocialMediaLink";
 function Socials() {
   return (
     <div className="flex gap-6 ">
-      <SocialMediaLink link="https://www.linkedin.com/in/zhihao-lin1/">
+      <span
+        className="flex items-center justify-center w-8 h-8 p-[5px] opacity-30 cursor-not-allowed"
+        title="暂未开放"
+        aria-disabled="true"
+      >
         <Linkedin />
-      </SocialMediaLink>
-      <SocialMediaLink link="https://github.com/eurooooo/">
+      </span>
+      <SocialMediaLink link="https://github.com/LiangXiaoBo001/PersonalWebsite">
         <Github />
       </SocialMediaLink>
-      <SocialMediaLink link="mailto:lzh910954163@gmail.com">
+      <span
+        className="flex items-center justify-center w-8 h-8 p-[5px] opacity-30 cursor-not-allowed"
+        title="暂未开放"
+        aria-disabled="true"
+      >
         <Mail />
-      </SocialMediaLink>
+      </span>
     </div>
   );
 }

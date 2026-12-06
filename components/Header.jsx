@@ -19,7 +19,7 @@ export default function Header() {
 
       <div className="flex items-center justify-end gap-2">
         <Link
-          href="https://github.com/eurooooo/zephyrlin.me"
+          href="https://github.com/LiangXiaoBo001/PersonalWebsite"
           target="_blank"
           className="opacity-80 hover:opacity-100"
         >
