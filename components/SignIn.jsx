@@ -11,13 +11,7 @@ export default function SignInAndOut({ pathname }) {
           forceRedirectUrl={pathname}
           signUpForceRedirectUrl={pathname}
         >
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-xl opacity-40 cursor-not-allowed"
-            disabled
-            title="登录功能暂未开放"
-          >
+          <Button variant="ghost" size="icon" className="rounded-xl">
             <UserPlus />
           </Button>
         </SignInButton>
