@@ -1,7 +1,9 @@
-// import { SignUp } from "@clerk/nextjs";
+import { SignUp } from "@clerk/nextjs";
 
 export default function page() {
   return (
-    <div className="flex justify-center py-24 ">注册功能暂未开放</div>
+    <div className="flex justify-center py-24 ">
+      <SignUp />
+    </div>
   );
 }

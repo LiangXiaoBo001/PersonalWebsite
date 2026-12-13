@@ -1,12 +1,6 @@
-// Clerk 已停用。恢复登录时：取消 clerkMiddleware 的注释、删掉下面的 middleware 函数即可。
-// import { clerkMiddleware } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-import { NextResponse } from "next/server";
-
-// export default clerkMiddleware();
-export function middleware() {
-  return NextResponse.next();
-}
+export default clerkMiddleware();
 
 export const config = {
   matcher: [
