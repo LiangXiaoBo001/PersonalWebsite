@@ -6,7 +6,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { getBlogBySlug, getBlogs } from "@/lib/blog";
 
 export default async function Blog({ params }) {
-  const { slug } = params;
+  const { slug } = await params;
   const blog = await getBlogBySlug(slug);
 
   if (!blog) {

@@ -8,6 +8,7 @@ const nextConfig = {
     ],
   },
   pageExtensions: ["js", "jsx", "mdx"],
+  transpilePackages: ["next-mdx-remote"],
 };
 
 export default nextConfig;

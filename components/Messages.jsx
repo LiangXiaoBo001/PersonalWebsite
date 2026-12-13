@@ -1,6 +1,7 @@
 import Image from "next/image";
 import prisma from "@/lib/db";
 import { formatDistanceToNow } from "date-fns";
+import avatarImg from "@/public/images/avatar.png";
 
 export default async function Messages() {
   const messages = await getMessages();
@@ -12,7 +13,7 @@ export default async function Messages() {
           <div className="flex items-start gap-3 my-1">
             <div className="flex flex-col items-center flex-shrink-0 gap-2">
               <Image
-                src={message.userImg}
+                src={message.userImg || avatarImg}
                 width={40}
                 height={40}
                 alt="user profile image"
