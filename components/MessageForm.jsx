@@ -4,13 +4,12 @@ import { useFormStatus } from "react-dom";
 import { useState } from "react";
 import { createMessage } from "@/app/actions";
 import TextareaAutosize from "react-textarea-autosize";
-import { Send, User } from "lucide-react";
+import { Send } from "lucide-react";
 import { toast } from "sonner";
 
-export default function MessageForm() {
+export default function MessageForm({ children }) {
   const [text, setText] = useState("");
-  const [nickname, setNickname] = useState("");
-  const isEmpty = text.trim() === "";
+  const isEmpty = text === "";
 
   return (
     <form
@@ -18,48 +17,30 @@ export default function MessageForm() {
         try {
           await createMessage(formData);
           setText("");
-          toast.success("留言成功");
+          toast.success("Message sent successfully");
         } catch (error) {
-          toast.error(error.message || "留言失败");
+          toast.error(error.message || "Failed to send message");
         }
       }}
     >
       <div className="flex gap-2 rounded-md shadow-[0_0px_1.2px_rgb(140,140,140)] p-3 min-h-20 ">
-        <div className="w-12 h-12 shrink-0 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-          <User size={20} />
-        </div>
-        <MessageInput
-          text={text}
-          setText={setText}
-          isEmpty={isEmpty}
-          nickname={nickname}
-          setNickname={setNickname}
-        />
+        <div className="w-12 h-12 shrink-0">{children}</div>
+        <MessageInput text={text} setText={setText} isEmpty={isEmpty} />
       </div>
     </form>
   );
 }
 
 // New component to properly use useFormStatus
-function MessageInput({ text, setText, isEmpty, nickname, setNickname }) {
+function MessageInput({ text, setText, isEmpty }) {
   const { pending } = useFormStatus();
 
   return (
-    <div className="flex flex-col flex-grow gap-3 justify-between">
-      <input
-        disabled={pending}
-        className="p-0 w-full text-sm bg-transparent border-none outline-none placeholder-muted-foreground text-muted-foreground disabled:opacity-50"
-        placeholder="昵称（可不填，默认匿名访客）"
-        name="nickname"
-        value={nickname}
-        onChange={(e) => setNickname(e.target.value)}
-        maxLength={20}
-      />
-
+    <div className="flex flex-col flex-grow gap-4 justify-between">
       <TextareaAutosize
         disabled={pending}
         className="p-0 w-full text-sm bg-transparent border-none outline-none resize-none placeholder-muted-foreground text-muted-foreground disabled:opacity-50"
-        placeholder="说点什么…"
+        placeholder="Leave a message"
         name="message"
         value={text}
         onChange={(e) => setText(e.target.value)}
