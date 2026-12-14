@@ -16,7 +16,7 @@ export default function Blogs({ blogs }) {
               >
                 <Image
                   src={blog.image}
-                  alt="Blog image"
+                  alt="博客封面图"
                   fill
                   className="object-cover "
                 />

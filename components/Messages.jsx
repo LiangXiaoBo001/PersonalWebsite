@@ -1,6 +1,7 @@
 import Image from "next/image";
 import prisma from "@/lib/db";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
 
 export default async function Messages() {
   const messages = await getMessages();
@@ -16,7 +17,7 @@ export default async function Messages() {
                   src={message.userImg}
                   width={40}
                   height={40}
-                  alt="user profile image"
+                  alt="用户头像"
                   className="mb-1 rounded-full"
                 />
               ) : (
@@ -35,6 +36,7 @@ export default async function Messages() {
                 <span className="text-xs text-muted-foreground">
                   {formatDistanceToNow(new Date(message.createdAt), {
                     addSuffix: true,
+                    locale: zhCN,
                   })}
                 </span>
               </div>

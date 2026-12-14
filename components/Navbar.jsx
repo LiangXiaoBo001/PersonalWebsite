@@ -5,19 +5,19 @@ import { MobileMenu } from "./MobileMenu";
 
 export const navigationItems = [
   {
-    name: "Home",
+    name: "首页",
     href: "/",
   },
   {
-    name: "Blog",
+    name: "博客",
     href: "/blog",
   },
   {
-    name: "Project",
+    name: "项目",
     href: "/project",
   },
   {
-    name: "Message",
+    name: "留言",
     href: "/message",
   },
 ];
@@ -48,7 +48,7 @@ export default function Navbar({ page }) {
                     whileHover={{
                       backgroundColor: "#f2f2f20d",
                     }}
-                    className={`px-4 py-3 rounded-full ${item.name != "Home" && item.name != "Blog" && item.name != "About" ? "tracking-tight" : "tracking-widest"} font-bold text-sm`}
+                    className={`px-4 py-3 rounded-full ${item.name.length <= 3 ? "tracking-widest" : "tracking-tight"} font-bold text-sm`}
                   >
                     {item.name}
                   </motion.div>

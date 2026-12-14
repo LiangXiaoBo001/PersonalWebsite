@@ -16,8 +16,9 @@ import { useEffect, useState } from "react";
 
 export function MobileMenu() {
   const pathname = usePathname();
-  const page = pathname.split("/").slice(0, 2)[1];
   const [open, setOpen] = useState(false);
+  const current = navigationItems.find((item) => item.href === pathname);
+  const currentName = current ? current.name : "首页";
 
   useEffect(() => {
     setOpen(false);
@@ -27,9 +28,7 @@ export function MobileMenu() {
     <Sheet open={open} onOpenChange={(state) => setOpen(state)}>
       <SheetTrigger asChild>
         <Button className="bg-secondary text-muted-foreground shadow-[0_0px_3px_0.5px_#2f2f2f] hover:bg-[#f2f2f20d] rounded-full pr-2">
-          <span className="pr-1">
-            {pathname === "/" ? "Home" : page[0].toUpperCase() + page.slice(1)}
-          </span>
+          <span className="pr-1">{currentName}</span>
           <ChevronDown size={15} />
         </Button>
       </SheetTrigger>

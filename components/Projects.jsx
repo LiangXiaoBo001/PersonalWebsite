@@ -13,7 +13,7 @@ export default function Projects({ projects }) {
                 <div className="relative flex items-center justify-center w-12 h-12 shadow-[0_0px_3px_rgb(180,180,180)] rounded-full ">
                   <Image
                     src={project.imageUrl}
-                    alt="Project image"
+                    alt="项目图标"
                     width={36}
                     height={36}
                     className="object-contain "

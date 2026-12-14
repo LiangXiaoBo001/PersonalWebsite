@@ -14,7 +14,7 @@ export default async function ProjectPage() {
       transition={{ duration: 2 }}
       className="flex flex-col gap-10"
     >
-      <Description page="Projects" />
+      <Description page="项目" description="" />
       <Projects projects={projects} />
     </MotionDivWrapper>
   );

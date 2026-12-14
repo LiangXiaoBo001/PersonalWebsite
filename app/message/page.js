@@ -24,7 +24,7 @@ export default async function MessagePage() {
               src={user.imageUrl}
               width={40}
               height={40}
-              alt="user profile image"
+              alt="用户头像"
               className="rounded-full"
             />
           ) : (

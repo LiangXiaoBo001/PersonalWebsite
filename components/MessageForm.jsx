@@ -23,9 +23,9 @@ export default function MessageForm({ children, showNameInput = false }) {
           }
           setText("");
           setName("");
-          toast.success("Message sent successfully");
+          toast.success("留言已发送");
         } catch (error) {
-          toast.error(error.message || "Failed to send message");
+          toast.error(error.message || "留言发送失败，请稍后重试");
         }
       }}
     >
@@ -73,7 +73,7 @@ function MessageInput({
       <TextareaAutosize
         disabled={pending}
         className="p-0 w-full text-sm bg-transparent border-none outline-none resize-none placeholder-muted-foreground text-muted-foreground disabled:opacity-50"
-        placeholder="Leave a message"
+        placeholder="留下想说的话…"
         name="message"
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -90,7 +90,7 @@ function MessageInput({
           className="flex items-center justify-center gap-1.5"
         >
           <Send size={15} />
-          <span className="font-bold">Send</span>
+          <span className="font-bold">发送</span>
         </button>
       </div>
     </div>

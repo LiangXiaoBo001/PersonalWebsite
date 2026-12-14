@@ -7,7 +7,7 @@ export default function RecentUpdate({ blogs }) {
     <div className="mt-10">
       <div className="flex gap-3 justify-start items-center mb-10 w-full">
         <Newspaper />
-        <span className="text-lg font-semibold">Recent Update</span>
+        <span className="text-lg font-semibold">最近更新</span>
       </div>
       <ul className="grid grid-cols-1 gap-10 w-full">
         {blogs.map((blog) => (
@@ -20,7 +20,7 @@ export default function RecentUpdate({ blogs }) {
                 >
                   <Image
                     src={blog.image}
-                    alt="Blog image"
+                    alt="博客封面图"
                     fill
                     className="object-contain rounded-2xl"
                   />

@@ -16,7 +16,7 @@ export default function Avatar({ page }) {
           <Image
             src={avatarImg}
             width={60}
-            alt="avatar"
+            alt="头像"
             className={`duration-1000 rounded-full opacity-60 hover:opacity-90 ${page == "/" ? " translate-y-20 scale-150" : ""}`}
             unoptimized
           />
