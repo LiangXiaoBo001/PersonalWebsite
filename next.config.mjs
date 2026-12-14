@@ -9,6 +9,7 @@ const nextConfig = {
   },
   pageExtensions: ["js", "jsx", "mdx"],
   transpilePackages: ["next-mdx-remote"],
+  serverExternalPackages: ["ip2region"],
 };
 
 export default nextConfig;

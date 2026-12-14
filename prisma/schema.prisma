@@ -22,3 +22,19 @@ model Message {
   userName  String
   userImg   String
 }
+
+model Visit {
+  id        String   @id @default(uuid())
+  ip        String
+  country   String?
+  province  String?
+  city      String?
+  isp       String?
+  path      String
+  ua        String?
+  referer   String?
+  isBot     Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
