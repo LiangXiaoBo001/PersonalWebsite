@@ -1,0 +1,45 @@
+# AI 修改记录
+
+记录每次借助 AI 对本项目的修改，供后续接手人或 AI 查阅。
+
+## 2026-12-13：Clerk 升级到 Core 3，恢复登录
+
+背景：登录弹窗报「Clerk 版本已过时，无法登录」，服务端强制要求升级 SDK。登录按钮此前被禁用，一并解除。
+
+- `package.json` / `package-lock.json`：next 14.2.13 → 15.5.29、@clerk/nextjs 6.5.0 → 7.15.0、@clerk/themes 2.1.45 → 2.4.57、eslint-config-next 同步到 15.5.29；React 18 保持在官方 peer 范围内，未升级。
+- `components/SignIn.jsx`：登录按钮去掉 `disabled` 和禁用样式（恢复可点击）；按 Core 3 规范把 `SignedIn` / `SignedOut` 改为 `Show when="signed-in"` / `Show when="signed-out"`。
+- `app/blog/[slug]/page.js`：Next 15 要求，`params` 改为 `await params`。
+- `next.config.mjs`：新增 `transpilePackages: ["next-mdx-remote"]`，修复 Next 15 下 MDX 渲染的 React 版本冲突（官方推荐配置）。
+
+验证：`npm run build` 通过，11 个页面全部生成。改动需重启 dev server 才生效。
+
+## 2026-12-14：新增访问统计与管理后台
+
+背景：记录每次页面访问的时间、IP、归属地，并提供仅管理员可见的列表页；机器人访问也记录，仅用 `isBot` 标记不丢弃。
+
+- `prisma/schema.prisma`：新增 `Visit` 模型（ip、country、province、city、isp、path、ua、referer、isBot、createdAt），`createdAt` 加索引；已对线上库执行 `prisma db push`。
+- `middleware.js`：组合 `clerkMiddleware()` 与打点逻辑，用 `event.waitUntil` 后台请求 `/api/track`，跳过接口、静态资源、`/admin` 和预取请求。
+- `app/api/track/route.js`：新增记录接口，Node runtime；校验内部调用（`TRACK_KEY` 或本机 Host）、`isBot` 按 UA 关键字标记、解析归属地后写入 `Visit`。
+- `lib/geoip.js`：新增 ip2region 离线解析，仅加载 IPv4 数据，内网 IP 直接跳过。
+- `app/admin/layout.js`、`app/admin/visits/page.js`：新增后台路由并强制动态渲染；服务端校验 `ADMIN_USER_ID`，不匹配返回 404；页面含总数/真人/机器人统计、类型筛选与分页（50 条/页）。
+- `components/Header.jsx`：`useUser()` 比对 `NEXT_PUBLIC_ADMIN_USER_ID`，仅管理员显示「后台」入口。
+- `public/robots.txt`：新增，禁止收录 `/admin`。
+- `next.config.mjs`：新增 `serverExternalPackages: ["ip2region"]`。
+- `package.json` / `package-lock.json`：新增 `ip2region`（内置离线库，Node ≥ 22.12）。
+
+验证：`npm run build` 通过；`/api/track` 与 `/admin/visits` 为动态路由；`/admin/visits` 在未配置 `ADMIN_USER_ID` 时按预期返回 404。
+
+注意：服务器 `.env` 需配置 `ADMIN_USER_ID` 与 `NEXT_PUBLIC_ADMIN_USER_ID`（后者是构建时注入，必须在 `npm run build` 前写好），然后重新构建并 `pm2 restart personal-website`。
+
+## 2026-12-14：服务器配置（HTTPS 与 nginx 限流，不在仓库内）
+
+背景：站点此前只有 HTTP，Clerk 的 Secure Cookie 无法写入，登录时与 `accounts.dev` 反复跳转导致打不开。
+
+- HTTPS：`certbot --nginx -d liangxiaobo.cn -d www.liangxiaobo.cn` 签发 Let's Encrypt 证书，自动启用 443 并生成 80 → 443 跳转；腾讯云安全组放行 TCP:443。
+- nginx 限流：新增 `/etc/nginx/conf.d/ratelimit.conf`，单 IP 每分钟 100 次页面请求、20 次突发，超限返回 429。
+- 站点配置：`/_next/static/` 单独 location 不限流，仅 `location /` 应用 `limit_req` 与 `limit_conn`。
+- 变更备份：`/root/nginx.conf.bak.2026-12-14-131628`、`/root/liangxiaobo.cn.bak.2026-12-14-131628`。
+
+验证：`nginx -t` 通过并 reload；本机压测 130 次请求得到 23 次 200、107 次 429；外部正常访问首页与博客均为 200。
+
+待办：访问记录保留 180 天的清理脚本（`scripts/prune-visits.mjs` + crontab）尚未提交。
