@@ -18,21 +18,21 @@ export default async function MessagePage() {
       <MessageDescription />
 
       <Suspense fallback={<GuestBookFormLoading />}>
-        {user ? (
-          <MessageForm>
+        <MessageForm showNameInput={!user}>
+          {user ? (
             <Image
               src={user.imageUrl}
               width={40}
               height={40}
               alt="user profile image"
-              className="rounded-full "
+              className="rounded-full"
             />
-          </MessageForm>
-        ) : (
-          <div className="flex items-center justify-start h-20 px-10 pr-2 text-sm rounded-lg bg-secondary text-muted-foreground">
-            🔒 Please log in to leave a message
-          </div>
-        )}
+          ) : (
+            <div className="flex items-center justify-center w-10 h-10 text-sm rounded-full bg-secondary text-muted-foreground">
+              匿
+            </div>
+          )}
+        </MessageForm>
       </Suspense>
 
       <Suspense fallback={<LoadingMessages />}>

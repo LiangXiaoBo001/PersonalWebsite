@@ -47,3 +47,5 @@ next-env.d.ts
 
 #todo.md
 TODO.md
+# idea db credentials
+.idea/dataSources*.xml

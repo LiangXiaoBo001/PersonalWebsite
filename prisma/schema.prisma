@@ -18,9 +18,12 @@ model Message {
   id        String   @id @default(uuid())
   message   String
   createdAt DateTime @default(now())
-  userId    String
+  userId    String?
   userName  String
-  userImg   String
+  userImg   String?
+  ip        String?
+
+  @@index([ip, createdAt])
 }
 
 model Visit {
