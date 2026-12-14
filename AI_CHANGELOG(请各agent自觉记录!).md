@@ -52,3 +52,16 @@
 - 验证：手动执行输出「删除 0 条 180 天前的访问记录」，脚本与定时任务均正常。
 
 注意：脚本依赖 `Visit` 表已存在；定时任务可在应用重新部署前独立运行。
+
+## 2026-12-14：服务器改用自建 PostgreSQL 并部署访问统计
+
+背景：Supabase 位于东京，访问统计写库延迟高；改为在腾讯云服务器本地运行 PostgreSQL，并完成访问统计功能上线。
+
+- 数据库：服务器安装 PostgreSQL 14，创建用户与数据库 `liangxiaobo`，仅监听 `127.0.0.1`。
+- 连接配置：`.env` 的 `DATABASE_URL`、`DIRECT_URL` 指向本地库；补充 `ADMIN_USER_ID`、`NEXT_PUBLIC_ADMIN_USER_ID`。
+- 建表：执行 `npx prisma db push`，生成 `Message` 与 `Visit` 两张表。
+- 部署：`npm install`（生成含 Visit 的 Prisma Client）、`npm run build`、`pm2 restart personal-website`。
+- 验证：页面访问正常；`Visit` 成功写入并解析出「中国 · 云南省 · 昆明市 · 电信」；未登录访问 `/admin/visits` 返回 404；清理脚本输出「删除 0 条」。
+- 数据：按用户要求未迁移旧数据，原 Supabase 中的留言不再保留。
+
+注意：本地开发已改用 Docker 容器 `pg-local`（`postgres:16`，端口 5432，重启策略 `no`，需手动 `docker start pg-local`）；服务器数据库为系统自带 PostgreSQL。日志中出现的 `Failed to find Server Action` 多为扫描器或旧页面请求产生，不影响正常功能。
