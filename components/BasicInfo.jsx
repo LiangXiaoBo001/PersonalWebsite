@@ -7,7 +7,7 @@ export default function BasisInfo() {
       <ul className="flex flex-col gap-5 pl-6 text-sm list-disc">
         <li>
           👋 你可以叫我 <span className="font-bold">梁小波</span> 或{" "}
-          <span className="font-bold">Xiaobo</span>。
+          <span className="font-bold">Xiaobo</span>
         </li>
 
         <li>
@@ -19,7 +19,27 @@ export default function BasisInfo() {
           >
             中国 · 昆明
           </a>
-          .
+        </li>
+
+        <li>
+          📱 电话：{" "}
+          <a className="font-bold" href="tel:17843124527">
+            17843124527
+          </a>
+        </li>
+
+        <li>
+          📧 邮箱：{" "}
+          <a className="font-bold" href="mailto:17843124527@163.com">
+            17843124527@163.com
+          </a>
+        </li>
+
+        <li>
+          📧 邮箱：{" "}
+          <a className="font-bold" href="mailto:liangxiaobo677@gmail.com">
+            liangxiaobo677@gmail.com
+          </a>
         </li>
       </ul>
     </div>
