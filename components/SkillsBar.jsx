@@ -1,20 +1,48 @@
-import CSSIcon from "@/public/icons/CSSIcon";
-import ExpressIcon from "@/public/icons/ExpressIcon";
-import HtmlIcon from "@/public/icons/HtmlIcon";
+import DockerIcon from "@/public/icons/DockerIcon";
 import JavaIcon from "@/public/icons/JavaIcon";
-import JSIcon from "@/public/icons/JSIcon";
-import MongoIcon from "@/public/icons/MongoIcon";
-import MybatisIcon from "@/public/icons/MybatisIcon";
 import MySQLIcon from "@/public/icons/MySQLIcon";
 import NextIcon from "@/public/icons/NextIcon";
-import NodeIcon from "@/public/icons/NodeIcon";
-import PrismaIcon from "@/public/icons/PrismaIcon";
+import PythonIcon from "@/public/icons/PythonIcon";
+import RabbitMQIcon from "@/public/icons/RabbitMQIcon";
 import ReactIcon from "@/public/icons/ReactIcon";
 import RedisIcon from "@/public/icons/RedisIcon";
+import ShadcnIcon from "@/public/icons/ShadcnIcon";
+import SpringBootIcon from "@/public/icons/SpringBootIcon";
 import SpringIcon from "@/public/icons/SpringIcon";
-import SupabaseIcon from "@/public/icons/SupabaseIcon";
 import TailwindIcon from "@/public/icons/TailwindIcon";
-import ViteIcon from "@/public/icons/ViteIcon";
+import TypeScriptIcon from "@/public/icons/TypeScriptIcon";
+import VueIcon from "@/public/icons/VueIcon";
+
+const ROW1 = [
+  { Icon: JavaIcon, name: "Java" },
+  { Icon: PythonIcon, name: "Python" },
+  { Icon: SpringBootIcon, name: "Spring Boot" },
+  { Icon: MySQLIcon, name: "MySQL" },
+  { Icon: RabbitMQIcon, name: "RabbitMQ" },
+  { Icon: RedisIcon, name: "Redis" },
+  { Icon: SpringIcon, name: "Spring Cloud" },
+  { Icon: DockerIcon, name: "Docker" },
+];
+
+const ROW2 = [
+  { Icon: TypeScriptIcon, name: "TypeScript" },
+  { Icon: VueIcon, name: "Vue" },
+  { Icon: ReactIcon, name: "React" },
+  { Icon: NextIcon, name: "Next.js" },
+  { Icon: TailwindIcon, name: "Tailwind CSS" },
+  { Icon: ShadcnIcon, name: "shadcn/ui" },
+];
+
+function SkillItem({ Icon, name }) {
+  return (
+    <span className="relative group flex items-center">
+      <Icon className="skillsIcon" />
+      <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-800 px-2 py-1 text-xs text-zinc-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+        {name}
+      </span>
+    </span>
+  );
+}
 
 export default function SkillsBar() {
   return (
@@ -24,24 +52,16 @@ export default function SkillsBar() {
       </h2>
       <div className="flex flex-col items-center justify-center gap-5">
         <div className="flex justify-between w-full">
-          <HtmlIcon className="skillsIcon" />
-          <CSSIcon className="skillsIcon" />
-          <JSIcon className="skillsIcon" />
-          <ReactIcon className="skillsIcon" />
-          <ViteIcon className="skillsIcon" />
-          <TailwindIcon className="skillsIcon" />
-          <NodeIcon className="skillsIcon" />
-          <NextIcon className="skillsIcon" />
+          {ROW1.map(({ Icon, name }) => (
+            <SkillItem key={name} Icon={Icon} name={name} />
+          ))}
         </div>
         <div className="flex justify-between w-full">
-          <JavaIcon className="skillsIcon" />
-          <SpringIcon className="skillsIcon" />
-          <MySQLIcon className="skillsIcon" />
-          <PrismaIcon className="skillsIcon" />
-          <ExpressIcon className="skillsIcon" />
-          <MongoIcon className="skillsIcon" />
-          <SupabaseIcon className="skillsIcon" />
-          <RedisIcon className="skillsIcon" />
+          {ROW2.map(({ Icon, name }) => (
+            <SkillItem key={name} Icon={Icon} name={name} />
+          ))}
+          <span className="skillsIcon" aria-hidden="true" />
+          <span className="skillsIcon" aria-hidden="true" />
         </div>
       </div>
     </div>

@@ -17,8 +17,7 @@ export default function Hero() {
       </p>
 
       <p className="mb-4 text-sm text-transparent bg-clip-text bg-gradient-to-b sm:mb-6 sm:text-base to-muted-foreground from-foreground">
-        我是一名常驻昆明的全栈工程师，关注后端架构、简洁的界面设计，
-        以及能随着业务增长依然保持简单的软件。
+        我是一名常驻昆明的全栈工程师，关注后端架构、简洁的界面设计，以及能随着业务增长依然保持简洁的软件。
       </p>
 
       <Socials />
