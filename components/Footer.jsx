@@ -6,7 +6,6 @@ export default function Footer() {
         <p>
           &copy; {new Date().getFullYear()} 梁小波. 保留所有权利。
         </p>
-        <div className=" opacity-90">用心制作，配一块 🍰</div>
       </div>
     </div>
   );

@@ -1,49 +1,54 @@
-<h1 align="center">zephyrlin.me</h1>
+<h1 align="center">Liang Xiaobo's Personal Website</h1>
 
 <p align="center"><a href="./public/docs/README_CN.md">简体中文</a></p>
 
-<p align="center">A personal website for developers</p>
+<p align="center">A personal website for developers (<a href="https://liangxiaobo.cn">liangxiaobo.cn</a>)</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-orange"/>
   <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen"/>
-  <img src="https://img.shields.io/badge/Powered%20by-React-blue"/>
+  <img src="https://img.shields.io/badge/Powered%20by-Next.js-blue"/>
 </p>
 
 ![home page picture](./public/images/home.png)
 
-## 🤩 Update! Version 2.0 is coming soon...
+## ✨ Features
 
-- Authentication method: Clerk -> Auth.js(Next-Auth)
-- Project page: Sanity -> Admin dashboard
-- Blog System: Locally -> Admin dashboard
+- **Home**: personal intro, recent posts (latest 3 blogs), tech stack icons with hover tooltips
+- **Blog**: posts are MDX files under `content/blog/`; the filename is the URL (`/blog/<filename>`), sorted by `publishedAt` descending
+- **Projects**: project list (data currently defined in the `PROJECTS` array in `lib/project.js`)
+- **Guestbook** (`/message`): anonymous messages without login (auto-generated nickname when left blank) plus signed-in Clerk users; server-side validation and rate limiting (50 per IP per day, 1000 per site per day)
+- **Visit analytics** (`/admin/visits`): middleware reports page views, storing IP, geo location, UA, referer and bot flag; admin-only (`ADMIN_USER_ID`); `scripts/prune-visits.mjs` removes records older than 180 days
+- Chinese UI throughout
 
-## ⚙️ Tech Stacks
+## ⚙️ Tech Stack
 
-- Framework: **React + Next.js**
+- Framework: **React 18 + Next.js 15 (App Router)**
 - Styling: **Tailwind CSS** + **Shadcn UI**
 - Animation: **Framer Motion**
-- Database: **Supabase**
+- Database: **PostgreSQL** (self-hosted)
 - ORM: **Prisma**
-- Session Caching: **Upstash Redis**
-- CMS: **Sanity**
 - Authentication: **Clerk**
-- Deployment: **Vercel**
+- Content: blog via **MDX** (`next-mdx-remote` + `gray-matter`)
+- Deployment: **Tencent Cloud Ubuntu server + Nginx + PM2**, HTTPS via Let's Encrypt
 
-## 💡Get Started
+> Note: `@upstash/redis`, `next-sanity` dependencies, `lib/sanity.js` and `lib/spotify.js` are still present in the repo but not wired up/enabled, so no env vars are needed for them.
 
-### Environment
+## 💡 Get Started
 
-- [Node.js 18.18](https://nodejs.org/) or later.
+### Requirements
 
-### Clone the repository:
+- [Node.js](https://nodejs.org/) 22.12 or later (required by `ip2region`, tested with v22.21.1)
+- PostgreSQL database
+
+### Clone the repository
 
 ```bash
-git clone https://github.com/eurooooo/zephyrlin.me.git
-cd zephyrlin.me
+git clone https://github.com/LiangXiaoBo001/PersonalWebsite.git
+cd PersonalWebsite
 ```
 
-### Install dependencies:
+### Install dependencies
 
 ```bash
 npm install
@@ -51,140 +56,114 @@ npm install
 
 ### .env file
 
-Create a .env file in the root directory with the following:
+Create a `.env` file in the project root:
 
-```
-# clerk
+```dotenv
+# Clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
 
-# supabase
-DATABASE_URL=
-DIRECT_URL=
+# PostgreSQL (Prisma)
+DATABASE_URL="postgresql://user:password@127.0.0.1:5432/liangxiaobo?schema=public"
+DIRECT_URL="postgresql://user:password@127.0.0.1:5432/liangxiaobo?schema=public"
 
-# sanity
-NEXT_PUBLIC_SANITY_ID=
+# Admin (/admin/visits access and the "后台" nav link)
+ADMIN_USER_ID=
+NEXT_PUBLIC_ADMIN_USER_ID=
 
-# upstash redis
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-
-# spotify
-SPOTIFY_CLIENT_ID=
-SPOTIFY_CLIENT_SECRET=
-SPOTIFY_REDIRECT_URI=
-SPOTIFY_REFRESH_TOKEN=
+# Optional: internal check for visit tracking (defaults to 127.0.0.1/localhost only)
+# TRACK_KEY=
+# TRACK_INTERNAL_URL=http://127.0.0.1:3000
 ```
-
-Now we need to set all the environment variables.
 
 #### Clerk
 
-1. Go to [Clerk website](https://clerk.com/) and create an application. Select google and github as sign in options:
-   ![clerk1](./public/images/clerk1.png)
-2. Copy paste the environment variables to .env file
-   ![clerk2](./public/images/clerk2.png)
+1. Create an application at [Clerk](https://clerk.com/).
+2. Copy the Publishable Key and Secret Key into `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
+3. Find your admin user id in Clerk Dashboard → Users and set it as both `ADMIN_USER_ID` and `NEXT_PUBLIC_ADMIN_USER_ID`.
 
-#### Supabase
+#### Database
 
-1. Go to [Supabase](https://supabase.com/). Create a new project. **Important:** store the password here somewhere as you will be using it in the 3rd step. Wait a few minutes for supabase to set up the project.
-   ![supabase2](./public/images/supabase1.png)
-2. Click "connect" on the right top corner and select ORMs:
-   ![supabase3](./public/images/supabase2.png)
-3. Copy paste the environment variables to .env file. Replace the placeholder for password to the password you stored in the 1st step.
-
-4. In terminal run:
+1. Prepare a PostgreSQL database and put its connection string in `DATABASE_URL` (`DIRECT_URL` can use the same string).
+2. Create the `Message` and `Visit` tables:
 
 ```bash
 npx prisma db push
 ```
 
-#### Sanity
+### Adding content
 
-1. Create an Sanity account and sign in.
-2. In terminal, run the following command. You can replace "zephyrlin.me" with another name.
+#### New blog post
 
-```bash
-npm create sanity@latest -- --template clean --create-project "zephyrlin.me" --dataset production  --output-path sanity
+Create `<slug>.mdx` under `content/blog/`; the filename becomes the URL (e.g. `content/blog/hello-world.mdx` → `/blog/hello-world`). Frontmatter example:
+
+```yaml
+---
+title: Post title
+summary: Post summary
+image: /images/xxx.png
+author: Zephyr
+publishedAt: '2026-01-15'
+tag: AI
+---
 ```
 
-3. Then you will probably be asked to sign in. After you sign in, follow the instructions:
-   ![sanity1](./public/images/sanity1.png)
+Write the body in Markdown/MDX. Put images in `public/images/` and reference them as `![alt](/images/xxx.png)`.
 
-4. Go to /sanity/schemaTypes folder. Paste the following code to index.js:
+#### New project
+
+Add an entry to the `PROJECTS` array in `lib/project.js`:
 
 ```javascript
-import { projectsType } from "./project";
-
-export const schemaTypes = [projectsType];
+{
+  _id: "project-6",
+  title: "Project name",
+  description: "Project description",
+  link: "https://github.com/xxx/yyy",
+  tags: ["Next.js", "Prisma"],
+  imageUrl: "/images/xxx.png",
+}
 ```
 
-In the same folder, add a file named "project.js":
+`link` must be a valid absolute URL and `imageUrl` must not be empty, otherwise the projects page errors.
 
-```javascript
-import { defineField, defineType } from "sanity";
-
-export const projectsType = defineType({
-  name: "project",
-  title: "Project",
-  type: "document",
-  fields: [
-    defineField({
-      name: "title",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "image",
-      type: "image",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "description",
-      type: "text",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "link",
-      type: "url",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "tags",
-      type: "array",
-      of: [{ type: "string" }],
-      validation: (Rule) => Rule.required().min(1),
-    }),
-  ],
-});
-```
-
-5. Go to [sanity website](https://www.sanity.io/manage) to get project id and assign it to NEXT_PUBLIC_SANITY_ID in .env file.
-   ![sanity2](./public/images/sanity2.png)
-6. In terminal run the following:
-
-```bash
-cd sanity
-npm run dev
-```
-
-7. Navigate to [localhost:3333](http://localhost:3333), now you can add projects to the website.
-
-#### Spotify
-
-This feature is newly added, I will write instructions to set it up soon. For now you can just comment out "Spotify" component in /page.js to prevent errors.
-
-### Run the server
-
-🎉 Congratulations! Now we can finally run the website:
+### Run the dev server
 
 ```bash
 npm run dev
 ```
 
-Navigate to [localhost:3000](http://localhost:3000) to see the website in action.
+Open [localhost:3000](http://localhost:3000).
 
-## Acknowledgements
+### Production build & deploy
 
-- The website is inspired by [cali.so](https://cali.so/).
-- Thanks **Zhixuan** for designing the background image and gradient.
+```bash
+npm run build
+npm run start
+```
+
+In production Nginx reverse-proxies 443 to `127.0.0.1:3000` and PM2 supervises the process. After content changes, rebuild and restart:
+
+```bash
+git pull
+npm run build
+pm2 restart personal-website
+```
+
+## 📁 Project Structure
+
+```
+app/             pages & API routes (home, blog, project, message, admin, /api/track)
+components/      UI components (incl. SkillsBar tech icons)
+content/blog/    blog posts (MDX)
+lib/             data access & helpers (blog.js, project.js, db.js, geoip.js, ...)
+prisma/          Prisma schema (Message, Visit)
+public/          static assets (images, icons, ...)
+scripts/         ops scripts (prune-visits.mjs)
+middleware.js    Clerk middleware & visit tracking
+```
+
+## 📄 Acknowledgements
+
+- Design inspired by [cali.so](https://cali.so/).
+- Thanks **Zhixuan** for the background image and gradient.

@@ -1,47 +1,52 @@
-<h1 align="center">zephyrlin.me</h1>
+<h1 align="center">梁小波个人网站</h1>
 
-<p align="center">一个适合开发者的个人网站</p>
+<p align="center">一个适合开发者的个人网站（<a href="https://liangxiaobo.cn">liangxiaobo.cn</a>）</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-orange"/>
   <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen"/>
-  <img src="https://img.shields.io/badge/Powered%20by-React-blue"/>
+  <img src="https://img.shields.io/badge/Powered%20by-Next.js-blue"/>
 </p>
 
 ![home page picture](../images/home.png)
 
-## 🤩 更新！2.0版本正在开发中
+## ✨ 功能
 
-- 登录认证：Clerk -> Auth.js(Next-Auth)
-- project页面：Sanity -> 自己写的后台管理系统
-- 博客系统：本地储存 -> 自己写的后台管理系统
+- **首页**：个人介绍、最近更新（最新 3 篇博客）、技术栈图标（悬停显示名称）
+- **博客**：文章以 MDX 文件形式存放在 `content/blog/`，文件名即访问地址 `/blog/<文件名>`，按 `publishedAt` 倒序展示
+- **项目**：项目列表展示（数据目前写在 `lib/project.js` 的 `PROJECTS` 数组中）
+- **留言墙**（`/message`）：支持免登录匿名留言（留空昵称自动生成随机网名）和 Clerk 登录用户留言；服务端校验内容长度与控制字符，按单 IP 每日 50 条、全站每日 1000 条限流
+- **访问统计**（`/admin/visits`）：middleware 上报页面访问，记录 IP、归属地、UA、来源等并标记机器人；仅管理员（`ADMIN_USER_ID`）可访问；`scripts/prune-visits.mjs` 用于清理 180 天前的访问记录
+- 全站中文界面
 
 ## ⚙️ 技术栈
 
-- 框架：**React + Next.js**
+- 框架：**React 18 + Next.js 15（App Router）**
 - 样式：**Tailwind CSS** + **Shadcn UI**
 - 动画：**Framer Motion**
-- 数据库：**Supabase**
+- 数据库：**PostgreSQL**（自建）
 - ORM：**Prisma**
-- 会话缓存：**Upstash Redis**
-- 内容管理系统：**Sanity**
 - 认证：**Clerk**
-- 部署：**Vercel**
+- 内容：博客使用 **MDX**（`next-mdx-remote` + `gray-matter`）
+- 部署：**腾讯云服务器（Ubuntu）+ Nginx + PM2**，HTTPS 由 Let's Encrypt 签发
 
-## 💡快速开始
+> 说明：`package.json` 中仍保留 `@upstash/redis`、`next-sanity` 依赖及 `lib/sanity.js`，`lib/spotify.js` 也还在，但目前均未接入/未启用，无需配置对应环境变量。
+
+## 💡 快速开始
 
 ### 环境要求
 
-- [Node.js 18.18](https://nodejs.org/) 或更高版本。
+- [Node.js](https://nodejs.org/) 22.12 或更高版本（`ip2region` 依赖需要，实测 v22.21.1）
+- PostgreSQL 数据库
 
 ### 克隆仓库
 
 ```bash
-git clone https://github.com/eurooooo/zephyrlin.me.git
-cd zephyrlin.me
+git clone https://github.com/LiangXiaoBo001/PersonalWebsite.git
+cd PersonalWebsite
 ```
 
-### 安装依赖:
+### 安装依赖
 
 ```bash
 npm install
@@ -49,140 +54,114 @@ npm install
 
 ### 配置 .env 文件
 
-在项目根目录下创建一个 .env 文件，内容如下：
+在项目根目录下创建 `.env` 文件，内容如下：
 
-```
-# clerk
+```dotenv
+# Clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
 
-# supabase
-DATABASE_URL=
-DIRECT_URL=
+# PostgreSQL（Prisma）
+DATABASE_URL="postgresql://user:password@127.0.0.1:5432/liangxiaobo?schema=public"
+DIRECT_URL="postgresql://user:password@127.0.0.1:5432/liangxiaobo?schema=public"
 
-# sanity
-NEXT_PUBLIC_SANITY_ID=
+# 管理员（/admin/visits 权限与导航「后台」入口）
+ADMIN_USER_ID=
+NEXT_PUBLIC_ADMIN_USER_ID=
 
-# upstash redis
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-
-# spotify
-SPOTIFY_CLIENT_ID=
-SPOTIFY_CLIENT_SECRET=
-SPOTIFY_REDIRECT_URI=
-SPOTIFY_REFRESH_TOKEN=
+# 可选：访问统计内部打点校验（不配置时仅接受本机 127.0.0.1/localhost 调用）
+# TRACK_KEY=
+# TRACK_INTERNAL_URL=http://127.0.0.1:3000
 ```
-
-现在我们需要设置所有的环境变量。
 
 #### Clerk
 
-1. 前往 [Clerk官网](https://clerk.com/) 并创建一个应用程序。选择 Google 和 GitHub 作为登录选项：
-   ![clerk1](../images/clerk1.png)
-2. 复制环境变量并粘贴到 .env 文件中：
-   ![clerk2](../images/clerk2.png)
+1. 前往 [Clerk 官网](https://clerk.com/) 创建一个应用。
+2. 将 Publishable Key 和 Secret Key 填入 `.env` 的 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`、`CLERK_SECRET_KEY`。
+3. 在 Clerk Dashboard → Users 中查看管理员账号的 user id，填入 `ADMIN_USER_ID` 和 `NEXT_PUBLIC_ADMIN_USER_ID`（两者相同）。
 
-#### Supabase
+#### 数据库
 
-1. 前往 [Supabase官网](https://supabase.com/)，创建一个新项目。**重要提示**：将密码存储在某个地方，因为在第 3 步中会用到。等待几分钟，让Supabase设置项目。
-   ![supabase2](../images/supabase1.png)
-2. 点击右上角的 "connect"，选择 ORMs：
-   ![supabase3](../images/supabase2.png)
-3. 复制环境变量并粘贴到 .env 文件中。将密码占位符替换为第 1 步中存储的密码。
-
-4. 在终端中运行以下命令：
+1. 准备一个 PostgreSQL 数据库，将连接串填入 `DATABASE_URL`（`DIRECT_URL` 使用相同连接串即可）。
+2. 在终端中运行以下命令创建 `Message` 与 `Visit` 表：
 
 ```bash
 npx prisma db push
 ```
 
-#### Sanity
+### 添加内容
 
-1. 创建一个 Sanity 账号，并且登录。
-2. 在终端中运行以下命令，可以将 "zephyrlin.me" 替换为其他名称。
+#### 新增博客
 
-```bash
-npm create sanity@latest -- --template clean --create-project "zephyrlin.me" --dataset production  --output-path sanity
+在 `content/blog/` 下新建 `<slug>.mdx`，文件名即访问地址，例如 `content/blog/hello-world.mdx` 对应 `/blog/hello-world`。文件头部 frontmatter 示例：
+
+```yaml
+---
+title: 文章标题
+summary: 文章摘要
+image: /images/xxx.png
+author: Zephyr
+publishedAt: '2026-01-15'
+tag: AI
+---
 ```
 
-3. 系统可能会要求登录。登录后，按照指引操作：
-   ![sanity1](../images/sanity1.png)
+正文使用 Markdown/MDX 编写；图片放在 `public/images/` 下，正文中用 `![说明](/images/xxx.png)` 引用。
 
-4. 进入 /sanity/schemaTypes 文件夹，将以下代码粘贴到 index.js 文件中：
+#### 新增项目
+
+编辑 `lib/project.js` 中的 `PROJECTS` 数组，新增一个对象：
 
 ```javascript
-import { projectsType } from "./project";
-
-export const schemaTypes = [projectsType];
+{
+  _id: "project-6",
+  title: "项目名称",
+  description: "项目描述",
+  link: "https://github.com/xxx/yyy",
+  tags: ["Next.js", "Prisma"],
+  imageUrl: "/images/xxx.png",
+}
 ```
 
-在同一文件夹下，新增一个名为 project.js 的文件：
+注意：`link` 必须是合法的绝对地址，`imageUrl` 不能为空，否则项目页会报错。
 
-```javascript
-import { defineField, defineType } from "sanity";
-
-export const projectsType = defineType({
-  name: "project",
-  title: "Project",
-  type: "document",
-  fields: [
-    defineField({
-      name: "title",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "image",
-      type: "image",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "description",
-      type: "text",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "link",
-      type: "url",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "tags",
-      type: "array",
-      of: [{ type: "string" }],
-      validation: (Rule) => Rule.required().min(1),
-    }),
-  ],
-});
-```
-
-5. 前往 [Sanity官网](https://www.sanity.io/manage) 获取project id，并将其赋值给 .env 文件中的 NEXT_PUBLIC_SANITY_ID。
-   ![sanity2](../images/sanity2.png)
-6. 在终端中运行以下命令：
-
-```bash
-cd sanity
-npm run dev
-```
-
-7. 打开 [localhost:3333](http://localhost:3333)，现在可以向网站添加项目了。
-
-#### Spotify
-
-这是新加的功能，我会尽快写出如何配置。现在你可以把 /app/page.js 里的 Spotify 组件注释掉，这样就能正常运行。
-
-### 启动服务器
-
-🎉 恭喜！现在我们可以启动网站了：
+### 启动开发服务器
 
 ```bash
 npm run dev
 ```
 
-在浏览器中访问 [localhost:3000](http://localhost:3000)，查看网站效果。
+在浏览器中访问 [localhost:3000](http://localhost:3000)。
 
-## 致谢
+### 生产构建与部署
 
-- 网站参考了[cali.so](https://cali.so/)的设计。
+```bash
+npm run build
+npm run start
+```
+
+线上环境通过 Nginx 将 443 端口反向代理到 `127.0.0.1:3000`，用 PM2 托管进程；更新内容后需重新构建并重启：
+
+```bash
+git pull
+npm run build
+pm2 restart personal-website
+```
+
+## 📁 目录结构
+
+```
+app/             页面与接口（首页、博客、项目、留言、后台、/api/track）
+components/      页面组件（含 SkillsBar 技术栈图标）
+content/blog/    博客文章（MDX）
+lib/             数据读取与工具（blog.js、project.js、db.js、geoip.js 等）
+prisma/          Prisma schema（Message、Visit）
+public/          静态资源（images、icons 等）
+scripts/         运维脚本（prune-visits.mjs 清理访问记录）
+middleware.js    Clerk 中间件与访问打点
+```
+
+## 📄 致谢
+
+- 网站参考了 [cali.so](https://cali.so/) 的设计。
 - 感谢**智炫**设计背景图和渐变。

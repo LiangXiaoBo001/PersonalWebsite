@@ -95,3 +95,13 @@
 - 未处理：Clerk 登录弹窗、用户菜单等第三方组件自带英文；博客 slug、MDX 内容与文件名保持原样。
 
 
+
+## 2026-12-15：技术栈图标更新与 README 重写
+
+背景：首页技术栈仍是模板默认内容，且 README 与项目现状（自建 PostgreSQL、腾讯云部署等）不符。
+
+- `public/icons/`：新增 7 个官方 SVG 图标组件（取自 simple-icons，品牌色）：`PythonIcon`、`SpringBootIcon`、`RabbitMQIcon`、`DockerIcon`、`TypeScriptIcon`、`VueIcon`、`ShadcnIcon`。
+- `components/SkillsBar.jsx`：改为两行各 8 个图标（Spring Cloud 复用 `SpringIcon`），移除 HTML/CSS 图标但保留空占位不改变其他图标位置；图标外包 `group` 容器，悬停时上方淡入显示技术名称。
+- 新增博客：在 `content/blog/` 新增 `.mdx` 文件；项目数据仍在 `lib/project.js` 的 `PROJECTS` 数组中维护。
+- `public/docs/README_CN.md`、`README.md`：按真实情况重写——技术栈改为 Next.js 15 + 自建 PostgreSQL + Prisma + Clerk + MDX + 腾讯云 Nginx/PM2；移除 Sanity/Supabase/Vercel/Spotify 等已不适用说明；补充功能说明、添加内容方法、部署流程与基于 zephyrlin.me (MIT) 的开源署名。
+- 验证：本地 `npm run build` 通过（需先停掉 `next dev` 再构建，清理 `.next` 后构建成功）。
